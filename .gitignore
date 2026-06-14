@@ -1,0 +1,17 @@
+venv310/
+.vscode/
+.history/
+
+*.wav
+*.mp3
+*.mp4
+
+separated/
+
+__pycache__/
+*.pyc
+
+*.pt
+*.pth
+*.ckpt
+*.bin

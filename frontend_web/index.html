@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panda AI - Video Dubbing SaaS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        .hero-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .btn-gradient { background: linear-gradient(to right, #FF512F 0%, #F09819 100%); transition: transform 0.2s; }
+        .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(255, 81, 47, 0.3); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #764ba2; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 10px;}
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+
+    <nav class="bg-white shadow-sm py-4 px-8 flex justify-between items-center">
+        <div class="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-pink-500">
+            🐼 PANDA AI
+        </div>
+        
+        <div id="authGuest" class="flex gap-4">
+            <button onclick="document.getElementById('authModal').classList.remove('hidden')" class="px-6 py-2 bg-slate-800 text-white rounded-lg font-bold hover:bg-slate-700">Đăng Nhập / Đăng Ký</button>
+        </div>
+        
+        <div id="authLogged" class="flex gap-4 items-center hidden">
+            <span class="px-4 py-2 bg-yellow-100 border border-yellow-300 rounded-full text-sm font-extrabold text-yellow-700">
+                <i class="fa-solid fa-coins text-yellow-500"></i> <span id="coinBalance">0</span> Xu
+            </span>
+            <span id="userEmailDisplay" class="text-sm font-semibold text-slate-500"></span>
+            <button id="btnLogout" class="text-sm text-red-500 font-bold hover:underline">Thoát</button>
+        </div>
+    </nav>
+
+    <div id="authModal" class="fixed inset-0 bg-slate-900 bg-opacity-50 flex justify-center items-center hidden z-50">
+        <div class="bg-white p-8 rounded-2xl w-96 shadow-2xl">
+            <h2 class="text-2xl font-bold mb-4">Cổng Đăng Nhập</h2>
+            <p class="text-sm text-slate-500 mb-6">Đăng ký mới để nhận ngay 5 Xu trải nghiệm AI Dubbing miễn phí.</p>
+            <input type="email" id="emailInput" placeholder="Nhập Email của bạn" class="w-full border rounded-lg p-3 mb-4 focus:ring-2 focus:ring-purple-500 outline-none">
+            <input type="password" id="passInput" placeholder="Mật khẩu" class="w-full border rounded-lg p-3 mb-6 focus:ring-2 focus:ring-purple-500 outline-none">
+            <div class="flex gap-4">
+                <button id="btnRegister" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-lg">Đăng Ký</button>
+                <button id="btnLogin" class="w-1/2 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg">Đăng Nhập</button>
+            </div>
+            <button onclick="document.getElementById('authModal').classList.add('hidden')" class="w-full text-center mt-4 text-sm text-slate-400 hover:text-slate-800">Đóng</button>
+        </div>
+    </div>
+
+    <div class="hero-gradient text-white text-center py-16 px-4 shadow-lg mb-10">
+        <h1 class="text-5xl font-extrabold mb-4 tracking-tight">Dịch Video Tự Động 100%</h1>
+        <p class="text-xl opacity-90 max-w-2xl mx-auto">Tải video của bạn lên, AI của chúng tôi sẽ bóc băng, phân vai và lồng tiếng Việt chuẩn xác chỉ trong vài phút.</p>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-2 gap-8 pb-20">
+        
+        <div class="glass-card rounded-2xl p-8 shadow-sm">
+            <h2 class="text-2xl font-bold mb-6 text-slate-800 border-b pb-4"><i class="fa-solid fa-cloud-arrow-up text-blue-500"></i> 1. Tải Video Lên</h2>
+            <div class="border-2 border-dashed border-slate-300 rounded-xl p-10 text-center bg-slate-50 hover:bg-slate-100 transition">
+                <input type="file" id="videoInput" accept="video/mp4" class="hidden">
+                <label for="videoInput" class="cursor-pointer">
+                    <i class="fa-solid fa-file-video text-5xl text-slate-400 mb-4"></i>
+                    <p class="text-lg font-semibold text-slate-600" id="fileNameDisplay">Bấm để chọn video (.mp4)</p>
+                </label>
+            </div>
+            <button id="btnScan" class="w-full btn-gradient text-white font-bold text-lg py-4 rounded-xl mt-6 shadow-md">
+                <span id="scanText"><i class="fa-solid fa-magnifying-glass"></i> QUÉT NHÂN VẬT</span>
+                <span id="scanLoading" class="hidden"><div class="loader"></div> Đang dùng AI phân tích...</span>
+            </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-8 shadow-sm">
+            <h2 class="text-2xl font-bold mb-6 text-slate-800 border-b pb-4"><i class="fa-solid fa-users text-pink-500"></i> 2. Phân Vai Giới Tính</h2>
+            <div id="speakerList" class="space-y-4 mb-6 text-slate-500 italic">Video của bạn chưa được quét. Hãy tải video lên trước.</div>
+
+            <div class="mt-8 border-t pt-6">
+                <h2 class="text-2xl font-bold mb-6 text-slate-800"><i class="fa-solid fa-film text-purple-500"></i> 3. Xuất Thành Phẩm</h2>
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-slate-600 mb-2">Âm lượng tiếng gốc (0.0 -> 1.0)</label>
+                    <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.3" class="w-full">
+                </div>
+                <button id="btnDub" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-lg py-4 rounded-xl shadow-md transition disabled:opacity-50">
+                    <span id="dubText"><i class="fa-solid fa-wand-magic-sparkles"></i> LỒNG TIẾNG NGAY (Tốn 1 Xu)</span>
+                    <span id="dubLoading" class="hidden"><div class="loader" style="border-top-color: #fff;"></div> Đang kết xuất Video...</span>
+                </button>
+            </div>
+
+            <div id="resultContainer" class="mt-8 hidden">
+                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-4 font-semibold">
+                    <i class="fa-solid fa-check-circle"></i> Hoàn tất! Bạn vừa bị trừ 1 Xu.
+                </div>
+                <video id="finalVideo" controls class="w-full rounded-xl shadow-lg border"></video>
+                <a id="downloadBtn" class="mt-4 block text-center bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-lg transition">
+                    <i class="fa-solid fa-download"></i> Tải Video Về Máy
+                </a>
+            </div>
+        </div>
+    </div>
+
+   <script>
+        // Đã đổi tên biến thành supabaseClient để không bị đụng hàng
+        //const SUPABASE_URL = "https://feknogcskixfjlnwmhtt.supabase.co"; // Link của bạn
+       // const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZla25vZ2Nza2l4ZmpsbndtaHR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5NDIzNzUsImV4cCI6MjA5NzUxODM3NX0.65S1ZbZBkvJ9AxEgyorRLT8sxHvjQCp2DewyoRUOY1s"; // Key của bạn
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentUser = null;
+        let currentSessionToken = null;
+
+        async function checkSession() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                currentSessionToken = session.access_token;
+                document.getElementById('authGuest').classList.add('hidden');
+                document.getElementById('authLogged').classList.remove('hidden');
+                document.getElementById('userEmailDisplay').innerText = currentUser.email;
+                fetchUserCoins(currentUser.id); 
+            }
+        }
+        checkSession();
+
+        async function fetchUserCoins(userId) {
+            const { data, error } = await supabaseClient.from('users').select('credits').eq('id', userId).single();
+            if(data) document.getElementById('coinBalance').innerText = data.credits;
+        }
+
+        document.getElementById('btnRegister').addEventListener('click', async () => {
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passInput').value;
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) alert("Lỗi: " + error.message);
+            else { alert("🎉 Đăng ký thành công! Bạn được tặng 5 Xu."); location.reload(); }
+        });
+
+        document.getElementById('btnLogin').addEventListener('click', async () => {
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passInput').value;
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) alert("Lỗi đăng nhập: " + error.message);
+            else { document.getElementById('authModal').classList.add('hidden'); checkSession(); }
+        });
+
+        document.getElementById('btnLogout').addEventListener('click', async () => {
+            await supabaseClient.auth.signOut(); location.reload();
+        });
+
+        // --- CÁC HÀM XỬ LÝ VIDEO ---
+        let speakersArray = [];
+        const videoInput = document.getElementById('videoInput');
+
+        videoInput.addEventListener('change', function() {
+            if(this.files[0]) document.getElementById('fileNameDisplay').innerHTML = `<span class="text-blue-600 font-bold">${this.files[0].name}</span>`;
+        });
+
+        document.getElementById('btnScan').addEventListener('click', async () => {
+            if(!videoInput.files[0]) return alert("Vui lòng tải video lên!");
+            if(!currentUser) return alert("Vui lòng ĐĂNG NHẬP trước khi xài tool nhé bạn ơi!");
+
+            document.getElementById('scanText').classList.add('hidden');
+            document.getElementById('scanLoading').classList.remove('hidden');
+            document.getElementById('btnScan').disabled = true;
+
+            const formData = new FormData(); formData.append("video", videoInput.files[0]);
+
+            try {
+                const response = await fetch("http://localhost:8000/api/scan-video", { method: "POST", body: formData });
+                const data = await response.json();
+                if(data.status === "success") {
+                    speakersArray = data.speakers;
+                    const speakerList = document.getElementById('speakerList');
+                    speakerList.innerHTML = "";
+                    speakersArray.forEach(spk => {
+                        const div = document.createElement('div');
+                        div.className = "flex flex-col gap-3 bg-slate-50 p-4 rounded-lg border shadow-sm";
+                        div.innerHTML = `
+                            <div class="flex justify-between items-center">
+                                <div class="font-bold text-slate-700"><i class="fa-solid fa-user text-slate-400 mr-2"></i> ${spk}</div>
+                                <div class="flex gap-4">
+                                    <label class="cursor-pointer font-semibold flex items-center gap-1"><input type="radio" name="gender_${spk}" value="Nam" checked class="w-4 h-4 text-blue-600"> Nam</label>
+                                    <label class="cursor-pointer font-semibold flex items-center gap-1"><input type="radio" name="gender_${spk}" value="Nữ" class="w-4 h-4 text-pink-500"> Nữ</label>
+                                </div>
+                            </div>
+                            <audio controls class="w-full h-10" style="border-radius: 8px;">
+                                <source src="http://localhost:8000/samples/sample_${spk}.wav" type="audio/wav">
+                            </audio>
+                        `;
+                        speakerList.appendChild(div);
+                    });
+                } else alert("Lỗi máy chủ: " + data.error);
+            } catch (err) { alert("Mất kết nối với Backend 8000."); } 
+            finally {
+                document.getElementById('scanText').classList.remove('hidden');
+                document.getElementById('scanLoading').classList.add('hidden');
+                document.getElementById('btnScan').disabled = false;
+            }
+        });
+
+        document.getElementById('btnDub').addEventListener('click', async () => {
+            if(speakersArray.length === 0) return alert("Bạn phải Quét video trước!");
+            if(!currentUser) return alert("Hệ thống chỉ phục vụ người có tài khoản!");
+
+            let genderMapping = {};
+            speakersArray.forEach(spk => { genderMapping[spk] = document.querySelector(`input[name="gender_${spk}"]:checked`).value; });
+
+            document.getElementById('dubText').classList.add('hidden');
+            document.getElementById('dubLoading').classList.remove('hidden');
+            document.getElementById('btnDub').disabled = true;
+
+            const formData = new FormData();
+            formData.append("gender_mapping", JSON.stringify(genderMapping));
+            formData.append("volume", document.getElementById('volumeSlider').value);
+
+            try {
+                const response = await fetch("http://localhost:8000/api/dub-video", {
+                    method: "POST",
+                    headers: { "Authorization": "Bearer " + currentSessionToken },
+                    body: formData
+                });
+
+                if(response.status === 402) {
+                    const data = await response.json();
+                    throw new Error(data.detail); 
+                }
+                if(!response.ok) throw new Error("Lỗi khi lồng tiếng!");
+
+                const videoBlob = await response.blob();
+                const videoUrl = URL.createObjectURL(videoBlob);
+                document.getElementById('finalVideo').src = videoUrl;
+                document.getElementById('downloadBtn').href = videoUrl;
+                document.getElementById('downloadBtn').download = "PandaAI_ThanhPham.mp4";
+                document.getElementById('resultContainer').classList.remove('hidden');
+                
+                fetchUserCoins(currentUser.id);
+
+            } catch (err) {
+                alert(err.message);
+            } finally {
+                document.getElementById('dubText').classList.remove('hidden');
+                document.getElementById('dubLoading').classList.add('hidden');
+                document.getElementById('btnDub').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

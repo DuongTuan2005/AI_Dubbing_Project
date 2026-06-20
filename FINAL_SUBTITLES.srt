@@ -1,0 +1,44 @@
+1
+00:00:00,000 --> 00:00:02,419
+Đây là ông Lý
+
+2
+00:00:03,540 --> 00:00:05,580
+Đây là cô Trương
+
+3
+00:00:06,000 --> 00:00:08,040
+Xin chào, xin hãy chăm sóc tôi
+
+4
+00:00:08,439 --> 00:00:10,540
+Xin hãy cho tôi thêm lời khuyên
+
+5
+00:00:12,820 --> 00:00:15,339
+Bạn nói tiếng Trung rất tốt
+
+6
+00:00:15,939 --> 00:00:18,640
+Ở đâu? Nó vẫn còn rất xa.
+
+7
+00:00:19,620 --> 00:00:22,080
+Tôi nghĩ cách phát âm của bạn rất tốt
+
+8
+00:00:22,460 --> 00:00:27,100
+Thật sự? Tôi sống ở Bắc Kinh hai năm khi còn nhỏ.
+
+9
+00:00:28,100 --> 00:00:31,100
+Xin chào, anh Yamamoto đến từ đâu?
+
+10
+00:00:32,100 --> 00:00:36,100
+Tôi đến từ Daban và hiện đang làm việc tại Thượng Hải.
+
+11
+00:00:37,100 --> 00:00:38,100
+Tôi chúc bạn may mắn trong công việc
+
